@@ -66,6 +66,7 @@ export function ProjectContainer({
 }
 
 export function LayoutWithoutReduxProvider({ children }: PropsWithChildren) {
+  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   const consent = getGoogleAnalyticsConsent();
   const downloadContext: DownloadContext = new Queue(10, 50);
   const [forceUpdateValue, forceUpdate] = useReducer((x: number) => x + 1, 0);
@@ -89,8 +90,8 @@ export function LayoutWithoutReduxProvider({ children }: PropsWithChildren) {
       <ClientSearchContextProvider
         value={{ clientSearchService, forceUpdate, forceUpdateValue }}
       >
-        {consent === true && (
-          <GoogleAnalytics trackPageViews gaMeasurementId="G-JV8WV3FQML" />
+        {measurementId && consent === true && (
+          <GoogleAnalytics trackPageViews gaMeasurementId={measurementId} />
         )}
         <Toasts />
         <Modals />

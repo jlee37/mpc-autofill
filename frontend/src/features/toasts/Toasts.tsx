@@ -163,7 +163,9 @@ export function Toasts() {
   return (
     <DisableSSR>
       <ToastContainer position="bottom-start" className="p-3">
-        <GoogleAnalyticsConsentToast />
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <GoogleAnalyticsConsentToast />
+        )}
         <NotificationToast />
       </ToastContainer>
     </DisableSSR>

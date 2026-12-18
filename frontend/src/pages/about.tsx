@@ -93,6 +93,64 @@ export default function About() {
       <b>Last updated: 17th December, 2026</b>
       <br />
       <br />
+      <h4>Local Storage</h4>
+      <p>
+        We use your browser&apos;s local storage to remember your search
+        settings, server configuration, favorites, and image choices for cards
+        and the common cardback. We save image identifiers, which can include
+        local file paths or Google Drive file IDs. Clearing site data removes
+        these preferences.
+      </p>
+      {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <GoogleAnalyticsPolicy />}
+      <h4>Google Drive API</h4>
+      <p>
+        {ProjectName} offers an optional Google Drive integration that allows
+        you to use Google Drive resources accessible to you as image sources.
+        When you use this feature, {ProjectName} requests access to your Google
+        Drive using the <code>drive.metadata.readonly</code> OAuth 2.0 scope.
+        This grants the application read-only access to file metadata &mdash;
+        specifically, the names, sizes, modification timestamps, and image
+        dimensions of files in the Google Drive folders you explicitly select.{" "}
+        {ProjectName} does not read file contents, create or modify any files,
+        access files outside of folders you select, or access any other Google
+        account data.
+      </p>
+      <p>
+        <b>Data protection:</b> The OAuth access token issued by Google is held
+        only in your browser&apos;s memory for the duration of the indexing
+        session. It is never transmitted to {ProjectName}&apos;s servers, stored
+        in local storage or cookies, or otherwise persisted. All communication
+        with the Google Drive API occurs over HTTPS directly between your
+        browser and Google.
+      </p>
+      <p>
+        <b>Data retention and deletion:</b> {ProjectName} does not store any
+        Google user data on its servers. The OAuth access token is discarded as
+        soon as the indexing session completes, and is gone when you close or
+        refresh the page. A temporary search index is built in your
+        browser&apos;s memory from the file metadata retrieved during indexing;
+        this index exists only for your current session and is not written to
+        disk or local storage.
+      </p>
+      <p>
+        {ProjectName}&apos;s use and transfer of information received from
+        Google APIs to any other app will adhere to the{" "}
+        <a
+          href="https://developers.google.com/terms/api-services-user-data-policy"
+          target="_blank"
+        >
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements.
+      </p>
+      <Footer />
+    </ProjectContainer>
+  );
+}
+
+function GoogleAnalyticsPolicy() {
+  return (
+    <>
       <h4>Google Analytics</h4>
       <p>
         {ProjectName} collects site usage data through Google Analytics via
@@ -100,13 +158,6 @@ export default function About() {
         continue to improve the site to the best of my ability. Users are
         presented with the option to opt-out of having their data collected by
         Google Analytics.
-      </p>
-      <p>
-        We use your browser&apos;s local storage to remember your search
-        settings, server configuration, favorites, and image choices for cards
-        and the common cardback. We save image identifiers, which can include
-        local file paths or Google Drive file IDs. Clearing site data removes
-        these preferences.
       </p>
       <p>
         {ProjectName} will never share information collected by Google Analytics
@@ -159,48 +210,6 @@ export default function About() {
         </a>
         .
       </p>
-      <h4>Google Drive API</h4>
-      <p>
-        {ProjectName} offers an optional Google Drive integration that allows
-        you to use Google Drive resources accessible to you as image sources.
-        When you use this feature, {ProjectName} requests access to your Google
-        Drive using the <code>drive.metadata.readonly</code> OAuth 2.0 scope.
-        This grants the application read-only access to file metadata &mdash;
-        specifically, the names, sizes, modification timestamps, and image
-        dimensions of files in the Google Drive folders you explicitly select.{" "}
-        {ProjectName} does not read file contents, create or modify any files,
-        access files outside of folders you select, or access any other Google
-        account data.
-      </p>
-      <p>
-        <b>Data protection:</b> The OAuth access token issued by Google is held
-        only in your browser&apos;s memory for the duration of the indexing
-        session. It is never transmitted to {ProjectName}&apos;s servers, stored
-        in local storage or cookies, or otherwise persisted. All communication
-        with the Google Drive API occurs over HTTPS directly between your
-        browser and Google.
-      </p>
-      <p>
-        <b>Data retention and deletion:</b> {ProjectName} does not store any
-        Google user data on its servers. The OAuth access token is discarded as
-        soon as the indexing session completes, and is gone when you close or
-        refresh the page. A temporary search index is built in your
-        browser&apos;s memory from the file metadata retrieved during indexing;
-        this index exists only for your current session and is not written to
-        disk or local storage.
-      </p>
-      <p>
-        {ProjectName}&apos;s use and transfer of information received from
-        Google APIs to any other app will adhere to the{" "}
-        <a
-          href="https://developers.google.com/terms/api-services-user-data-policy"
-          target="_blank"
-        >
-          Google API Services User Data Policy
-        </a>
-        , including the Limited Use requirements.
-      </p>
-      <Footer />
-    </ProjectContainer>
+    </>
   );
 }
