@@ -46,7 +46,6 @@ import {
 } from "@/common/schema_types";
 import {
   CardDocuments,
-  CardType,
   DFCPairs,
   SearchQuery,
   SearchResults,
@@ -345,22 +344,13 @@ async function APIEditorSearchLegacy(
   return rawResponse.json().then((content) => {
     if (rawResponse.status === 200 && content.results != null) {
       const results = content.results as OldEditorSearchResponse["results"];
-      // transform results into new format
-      const transformedResults: EditorSearchResponse["results"] =
-        Object.fromEntries(
-          Object.entries(results).flatMap(([query, resultsPerCardType]) =>
-            Object.entries(resultsPerCardType).map(
-              ([cardType, searchResults]) => [
-                computeSearchQueryHashKey({
-                  query,
-                  cardType: cardType as CardType,
-                }),
-                searchResults,
-              ]
-            )
-          )
-        );
-      return transformedResults;
+      // Version 2 groups results by name and type, even for printing-specific queries.
+      return Object.fromEntries(
+        queriesToSearch.map((query) => [
+          computeSearchQueryHashKey(query),
+          results[query.query ?? ""]?.[query.cardType] ?? [],
+        ])
+      );
     }
     throw { name: content.name, message: content.message };
   });
@@ -371,6 +361,9 @@ export async function APIEditorSearch(
   searchSettings: SearchSettings,
   queriesToSearch: Array<SearchQuery>
 ): Promise<SearchResults> {
+  if (process.env.NEXT_PUBLIC_EDITOR_SEARCH_VERSION === "2") {
+    return APIEditorSearchLegacy(backendURL, searchSettings, queriesToSearch);
+  }
   try {
     const rawResponse = await fetch(formatURL(backendURL, "/3/editorSearch/"), {
       method: "POST",

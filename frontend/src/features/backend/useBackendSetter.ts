@@ -7,11 +7,7 @@ import {
 } from "@/common/cookies";
 import { standardiseURL } from "@/common/processing";
 import { useAppDispatch, useAppSelector } from "@/common/types";
-import {
-  selectRemoteBackendURL,
-  setURL,
-  useRemoteBackendConfigured,
-} from "@/store/slices/backendSlice";
+import { selectRemoteBackendURL, setURL } from "@/store/slices/backendSlice";
 
 export const getEnvURL = (): string | undefined => {
   const rawEnvURL = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -27,22 +23,22 @@ export function useBackendSetter() {
       : null;
 
   const dispatch = useAppDispatch();
-  const backendConfigured = useRemoteBackendConfigured();
   const backendURL = useAppSelector(selectRemoteBackendURL);
   useEffect(() => {
     const envURL = getEnvURL();
+    if (envURL != null) {
+      const url = new URL(envURL, window.location.origin).toString();
+      if (url !== backendURL) {
+        dispatch(setURL(url));
+      }
+      return;
+    }
     const localStorageBackendURL = getLocalStorageBackendURL();
     if (
-      localStorageBackendURL != undefined &&
+      localStorageBackendURL != null &&
       backendURL !== localStorageBackendURL
     ) {
-      // TODO: stale value here
       dispatch(setURL(localStorageBackendURL));
-    } else if (envURL != null && envURL !== localStorageBackendURL) {
-      setLocalStorageBackendURL(envURL);
-      if (!backendConfigured) {
-        dispatch(setURL(envURL));
-      }
     } else if (formattedURL != null) {
       dispatch(setURL(formattedURL));
       setLocalStorageBackendURL(formattedURL);
@@ -51,5 +47,5 @@ export function useBackendSetter() {
         router.replace({ server }, undefined, { shallow: true });
       }
     }
-  }, [router.isReady, backendConfigured, formattedURL, dispatch, backendURL]);
+  }, [router.isReady, formattedURL, dispatch, backendURL]);
 }

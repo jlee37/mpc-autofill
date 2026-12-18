@@ -326,7 +326,7 @@ export function standardiseURL(url: string): string {
 }
 
 export function formatURL(backendURL: string, routeURL: string): string {
-  return new URL(routeURL, backendURL).toString();
+  return new URL(routeURL.replace(/^\//, ""), backendURL).toString();
 }
 
 export const formatPlaceholderText = (placeholders: {

@@ -30,6 +30,16 @@ export function BackendConfig({ show, handleClose }: BackendConfigProps) {
         <Offcanvas.Title>Configure Sources</Offcanvas.Title>
       </Offcanvas.Header>
       <Offcanvas.Body>
+        {envURL === "/api/" && (
+          <>
+            <h4>MPCFill</h4>
+            <p>
+              Card searches use the MPCFill library automatically. You can also
+              add images from a local folder.
+            </p>
+            <hr />
+          </>
+        )}
         {envURL === undefined && (
           <>
             <RemoteBackendConfig />
