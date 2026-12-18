@@ -9,6 +9,7 @@ import {
   ReversedCardTypePrefixes,
   SelectedImageSeparator,
 } from "@/common/constants";
+import { setLocalStorageSelectedImage } from "@/common/cookies";
 import {
   convertLinesIntoSlotProjectMembers,
   processLine,
@@ -40,6 +41,10 @@ export function AddCardToProjectForm({
     const lineString = `${quantity} ${prefix}${cardDocument.searchq}${SelectedImageSeparator}${cardDocument.identifier}`;
     const line = processLine(lineString, dfcPairsQuery.data ?? {}, fuzzySearch);
 
+    const [, front] = line;
+    if (front?.selectedImage) {
+      setLocalStorageSelectedImage(front.query, front.selectedImage);
+    }
     dispatch(
       addMembers({
         members: convertLinesIntoSlotProjectMembers([line], projectSize),

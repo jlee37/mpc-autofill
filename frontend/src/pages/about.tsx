@@ -90,7 +90,7 @@ export default function About() {
         <MakePlayingCardsLink /> or any other commercial entities.
       </p>
       <h3>Privacy Policy</h3>
-      <b>Last updated: 20th April, 2026</b>
+      <b>Last updated: 17th December, 2026</b>
       <br />
       <br />
       <h4>Google Analytics</h4>
@@ -102,9 +102,11 @@ export default function About() {
         Google Analytics.
       </p>
       <p>
-        We use local storage to remember your search settings and your server
-        configuration, which is considered core site functionality and cannot be
-        disabled.
+        We use your browser&apos;s local storage to remember your search
+        settings, server configuration, favorites, and image choices for cards
+        and the common cardback. We save image identifiers, which can include
+        local file paths or Google Drive file IDs. Clearing site data removes
+        these preferences.
       </p>
       <p>
         {ProjectName} will never share information collected by Google Analytics

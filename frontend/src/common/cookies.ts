@@ -11,7 +11,8 @@ import {
   GoogleAnalyticsConsentKey,
   SearchSettingsKey,
 } from "@/common/constants";
-import { Convert } from "@/common/schema_types";
+import { computeSearchQueryHashKey } from "@/common/processing";
+import { Convert, SearchQuery } from "@/common/schema_types";
 import { SearchSettings, SourceDocuments, SourceRow } from "@/common/types";
 import { getSourceRowsFromSourceSettings } from "@/common/utils";
 import { FavoritesState } from "@/store/slices/favoritesSlice";
@@ -76,6 +77,34 @@ export function getLocalStorageSearchSettings(
 
 export function setLocalStorageSearchSettings(settings: SearchSettings): void {
   localStorage.setItem(SearchSettingsKey, JSON.stringify(settings));
+}
+
+//# endregion
+
+//# region image selections
+
+const selectedImageKey = (query: SearchQuery | null) =>
+  query === null
+    ? "selectedCardback"
+    : `selectedImage:${computeSearchQueryHashKey(query)}`;
+
+export function getLocalStorageSelectedImage(query: SearchQuery | null) {
+  try {
+    return localStorage.getItem(selectedImageKey(query));
+  } catch {
+    return null;
+  }
+}
+
+export function setLocalStorageSelectedImage(
+  query: SearchQuery | null,
+  identifier: string
+): void {
+  try {
+    localStorage.setItem(selectedImageKey(query), identifier);
+  } catch {
+    // The editor still works if storage is blocked or full.
+  }
 }
 
 //# endregion

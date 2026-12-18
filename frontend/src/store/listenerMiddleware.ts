@@ -7,10 +7,11 @@ import {
 import { Back, Front, QueryTags } from "@/common/constants";
 import {
   getLocalStorageSearchSettings,
+  getLocalStorageSelectedImage,
   setLocalStorageFavorites,
+  setLocalStorageSelectedImage,
 } from "@/common/cookies";
-import { computeSearchQueryHashKey } from "@/common/processing";
-import { Faces } from "@/common/types";
+import { SearchQuery } from "@/common/types";
 import { api } from "@/store/api";
 import {
   clearURL,
@@ -35,6 +36,7 @@ import { recordInvalidIdentifier } from "@/store/slices/invalidIdentifiersSlice"
 import {
   addMembers,
   bulkRemovePrintingFilter,
+  selectAllSelectedProjectMembersHaveTheSameQuery,
   selectProjectCardback,
   setQueries,
   setSelectedCardback,
@@ -58,13 +60,15 @@ import {
 
 import type { AppDispatch, RootState } from "./store";
 
-/**
- * Helper function to select the first favorited card from results, or the first card if none are favorited.
- */
-const selectFirstFavoritedOrFirst = (
+const selectDefaultImage = (
+  query: SearchQuery | null,
   results: string[],
   favoriteIdentifiersSet: Set<string>
 ): string | undefined => {
+  const remembered = getLocalStorageSelectedImage(query);
+  if (remembered != null && results.includes(remembered)) {
+    return remembered;
+  }
   const firstFavorite = results.find((id) => favoriteIdentifiersSet.has(id));
   return firstFavorite ?? results[0];
 };
@@ -177,12 +181,6 @@ startAppListening({
 
 startAppListening({
   actionCreator: fetchCardbacks.fulfilled,
-  /**
-   * Whenever the list of cardbacks changes, this listener will deselect the cardback
-   * if it's no longer valid, then select the first cardback in the list if there are
-   * any cardbacks if necessary.
-   * Note that this means you can end up with no selected cardback.
-   */
   effect: async (action, { dispatch, getState }) => {
     const state = getState();
     const favoriteIdentifiersSet = selectFavoriteIdentifiersSet(state);
@@ -194,75 +192,41 @@ startAppListening({
       newCardback = undefined;
     }
     if (newCardback == null && cardbacks.length > 0) {
-      newCardback = selectFirstFavoritedOrFirst(
-        cardbacks,
-        favoriteIdentifiersSet
-      );
+      newCardback = selectDefaultImage(null, cardbacks, favoriteIdentifiersSet);
     }
 
     if (newCardback != currentCardback) {
-      dispatch(setSelectedCardback({ selectedImage: newCardback ?? null }));
+      dispatch(
+        setSelectedCardback({
+          selectedImage: newCardback ?? null,
+          automatic: true,
+        })
+      );
     }
   },
 });
 
 startAppListening({
-  actionCreator: setQueries,
-  /**
-   * Whenever a slot's query changes, deselect the currently selected image for that slot,
-   * and if there are search results, select the first of those results.
-   */
-  effect: async (action, { dispatch, getState, condition }) => {
-    // wait for all search results to load (removing this will cause a race condition)
-    await condition((action, currentState): boolean => {
-      if (setQueries.match(action)) {
-        const { slots }: { slots: Array<[Faces, number]> } = action.payload;
-        return slots
-          .map(([face, slot]) => {
-            const searchQuery = currentState.project.members[slot][face]?.query;
-            if (searchQuery?.query != null) {
-              const hashKey = computeSearchQueryHashKey(searchQuery);
-              return currentState.searchResults.searchResults[hashKey] != null;
-            } else {
-              return true;
-            }
-          })
-          .every((value) => value);
-      } else {
-        return true;
-      }
-    });
+  actionCreator: setSelectedImages,
+  effect: ({ payload }, { getState }) => {
+    if (payload.automatic || payload.selectedImage == null) {
+      return;
+    }
+    const query = selectAllSelectedProjectMembersHaveTheSameQuery(
+      getState(),
+      payload.slots
+    );
+    if (query?.query) {
+      setLocalStorageSelectedImage(query, payload.selectedImage);
+    }
+  },
+});
 
-    const state = getState();
-    const favoriteIdentifiersSet = selectFavoriteIdentifiersSet(state);
-
-    const { slots }: { slots: Array<[Faces, number]> } = action.payload;
-    for (const [_, [face, slot]] of slots.entries()) {
-      const searchQuery = state.project.members[slot][face]?.query;
-      const searchResultsForQueryOrDefault =
-        selectSearchResultsForQueryOrDefault(
-          state,
-          searchQuery?.query,
-          searchQuery?.cardType,
-          searchQuery?.expansionCode,
-          searchQuery?.collectorNumber,
-          face
-        ) ?? [];
-      const newSelectedImage =
-        searchQuery?.query != null
-          ? selectFirstFavoritedOrFirst(
-              searchResultsForQueryOrDefault,
-              favoriteIdentifiersSet
-            )
-          : undefined;
-      if (newSelectedImage != null) {
-        dispatch(
-          setSelectedImages({
-            slots: [[face, slot]],
-            selectedImage: newSelectedImage,
-          })
-        );
-      }
+startAppListening({
+  actionCreator: setSelectedCardback,
+  effect: ({ payload }) => {
+    if (!payload.automatic && payload.selectedImage != null) {
+      setLocalStorageSelectedImage(null, payload.selectedImage);
     }
   },
 });
@@ -312,13 +276,13 @@ startAppListening({
               mutatedSelectedImage = undefined;
             }
 
-            // If no image is selected and there are search results, select the first favorited image or the first image
             if (
               searchResultsForQueryOrDefault.length > 0 &&
               mutatedSelectedImage == null
             ) {
               if (searchQuery?.query != null) {
-                mutatedSelectedImage = selectFirstFavoritedOrFirst(
+                mutatedSelectedImage = selectDefaultImage(
+                  searchQuery,
                   searchResultsForQueryOrDefault,
                   favoriteIdentifiersSet
                 );
@@ -331,6 +295,7 @@ startAppListening({
               setSelectedImages({
                 slots: [[face, slot]],
                 selectedImage: mutatedSelectedImage,
+                automatic: true,
               })
             );
           }

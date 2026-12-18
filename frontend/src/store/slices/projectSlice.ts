@@ -85,6 +85,7 @@ export const projectSlice = createAppSlice({
         selectedImage: string | undefined;
         slots: Array<[Faces, number]>;
         deselect?: boolean;
+        automatic?: boolean;
       }>
     ) => {
       for (const [face, slot] of action.payload.slots) {
@@ -140,7 +141,10 @@ export const projectSlice = createAppSlice({
     },
     setSelectedCardback: (
       state,
-      action: PayloadAction<{ selectedImage: string | null }>
+      action: PayloadAction<{
+        selectedImage: string | null;
+        automatic?: boolean;
+      }>
     ) => {
       state.cardback = action.payload.selectedImage;
     },
